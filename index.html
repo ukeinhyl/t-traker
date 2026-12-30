@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T-Tracker — Trading Journal & Analytics</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i data-lucide="line-chart"></i>
+          <span class="logo-text">T-Tracker</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i data-lucide="panel-left-close"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="journal">
+          <i data-lucide="book-open"></i>
+          <span>Trade Journal</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <i data-lucide="table"></i>
+          <span>Trade History</span>
+        </button>
+        <button class="nav-item" data-page="analytics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-page="calendar">
+          <i data-lucide="calendar"></i>
+          <span>Calendar</span>
+        </button>
+        <button class="nav-item" data-page="accounts">
+          <i data-lucide="wallet"></i>
+          <span>Accounts</span>
+        </button>
+        <button class="nav-item" data-page="risk">
+          <i data-lucide="shield"></i>
+          <span>Risk Management</span>
+        </button>
+        <button class="nav-item" data-page="goals">
+          <i data-lucide="target"></i>
+          <span>Goals</span>
+        </button>
+        <button class="nav-item" data-page="review">
+          <i data-lucide="clipboard-check"></i>
+          <span>Trading Review</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="account-switcher">
+          <label for="activeAccount">Active Account</label>
+          <select id="activeAccount"></select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+          <i data-lucide="menu"></i>
+        </button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="quickAddTrade">
+            <i data-lucide="plus"></i>
+            <span>Add Trade</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content" id="content">
+        <!-- Dashboard -->
+        <section class="page active" id="page-dashboard">
+          <div class="stats-grid" id="dashboardStats"></div>
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Equity Curve</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="equityChart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Daily P&L</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="dailyPnlChart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Monthly P&L</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="monthlyPnlChart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Win vs Loss</h3>
+              </div>
+              <div class="chart-container chart-sm">
+                <canvas id="winLossChart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>By Market</h3>
+              </div>
+              <div class="chart-container chart-sm">
+                <canvas id="marketChart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>By Strategy</h3>
+              </div>
+              <div class="chart-container chart-sm">
+                <canvas id="strategyChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Trade Journal -->
+        <section class="page" id="page-journal">
+          <div class="card">
+            <div class="card-header">
+              <h3>New Trade Entry</h3>
+              <span class="badge" id="tradeFormMode">Create</span>
+            </div>
+            <form id="tradeForm" class="trade-form">
+              <input type="hidden" id="tradeId">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="tradeDate">Trade Date *</label>
+                  <input type="date" id="tradeDate" required>
+                </div>
+                <div class="form-group">
+                  <label for="tradingSession">Trading Session</label>
+                  <select id="tradingSession">
+                    <option value="Asian">Asian</option>
+                    <option value="London">London</option>
+                    <option value="New York">New York</option>
+                    <option value="Overlap">Overlap</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="marketType">Market Type *</label>
+                  <select id="marketType" required>
+                    <option value="Stocks">Stocks</option>
+                    <option value="Crypto">Crypto</option>
+                    <option value="Forex">Forex</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="asset">Asset / Pair *</label>
+                  <input type="text" id="asset" placeholder="e.g. AAPL, BTC/USD, EUR/USD" required>
+                </div>
+                <div class="form-group">
+                  <label for="direction">Direction *</label>
+                  <select id="direction" required>
+                    <option value="Long">Buy / Long</option>
+                    <option value="Short">Sell / Short</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="entryPrice">Entry Price *</label>
+                  <input type="number" id="entryPrice" step="any" min="0" required>
+                </div>
+                <div class="form-group">
+                  <label for="exitPrice">Exit Price *</label>
+                  <input type="number" id="exitPrice" step="any" min="0" required>
+                </div>
+                <div class="form-group">
+                  <label for="positionSize">Position Size *</label>
+                  <input type="number" id="positionSize" step="any" min="0" required>
+                </div>
+                <div class="form-group">
+                  <label for="stopLoss">Stop Loss</label>
+                  <input type="number" id="stopLoss" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="takeProfit">Take Profit</label>
+                  <input type="number" id="takeProfit" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="riskAmount">Risk Amount</label>
+                  <input type="number" id="riskAmount" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="rrRatio">Risk-to-Reward</label>
+                  <input type="number" id="rrRatio" step="0.01" min="0" readonly class="readonly">
+                </div>
+                <div class="form-group">
+                  <label for="strategy">Strategy</label>
+                  <input type="text" id="strategy" placeholder="e.g. Breakout, Mean Reversion">
+                </div>
+                <div class="form-group">
+                  <label for="setup">Trade Setup</label>
+                  <input type="text" id="setup" placeholder="e.g. Support bounce">
+                </div>
+                <div class="form-group">
+                  <label for="result">Result *</label>
+                  <select id="result" required>
+                    <option value="Win">Win</option>
+                    <option value="Loss">Loss</option>
+                    <option value="Breakeven">Break-even</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="fees">Trading Fees</label>
+                  <input type="number" id="fees" step="any" min="0" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="slippage">Slippage</label>
+                  <input type="number" id="slippage" step="any" min="0" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="emotionalState">Emotional State</label>
+                  <select id="emotionalState">
+                    <option value="">—</option>
+                    <option value="Calm">Calm</option>
+                    <option value="Confident">Confident</option>
+                    <option value="Anxious">Anxious</option>
+                    <option value="FOMO">FOMO</option>
+                    <option value="Revenge">Revenge</option>
+                    <option value="Frustrated">Frustrated</option>
+                    <option value="Excited">Excited</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label for="entryReason">Entry Reason</label>
+                  <textarea id="entryReason" rows="2"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label for="exitReason">Exit Reason</label>
+                  <textarea id="exitReason" rows="2"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label for="mistakes">Mistakes Made</label>
+                  <textarea id="mistakes" rows="2"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label for="lessons">Lessons Learned</label>
+                  <textarea id="lessons" rows="2"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label for="notes">Personal Notes</label>
+                  <textarea id="notes" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="screenshot">Screenshot URL (optional)</label>
+                  <input type="url" id="screenshot" placeholder="https://...">
+                </div>
+                <div class="form-group calc-preview">
+                  <label>Calculated Net P&L</label>
+                  <div class="pnl-preview" id="pnlPreview">—</div>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancelTradeForm">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="saveTradeBtn">Save Trade</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Trade History -->
+        <section class="page" id="page-history">
+          <div class="card">
+            <div class="card-header">
+              <h3>Trade History</h3>
+              <div class="header-actions">
+                <button class="btn btn-secondary btn-sm" id="exportCsv">
+                  <i data-lucide="download"></i> Export CSV
+                </button>
+                <label class="btn btn-secondary btn-sm">
+                  <i data-lucide="upload"></i> Import CSV
+                  <input type="file" id="importCsv" accept=".csv" hidden>
+                </label>
+              </div>
+            </div>
+            <div class="filters">
+              <input type="text" id="searchAsset" placeholder="Search asset...">
+              <input type="date" id="filterDateFrom" title="From">
+              <input type="date" id="filterDateTo" title="To">
+              <select id="filterMarket">
+                <option value="">All Markets</option>
+                <option value="Stocks">Stocks</option>
+                <option value="Crypto">Crypto</option>
+                <option value="Forex">Forex</option>
+              </select>
+              <select id="filterResult">
+                <option value="">All Results</option>
+                <option value="Win">Win</option>
+                <option value="Loss">Loss</option>
+                <option value="Breakeven">Break-even</option>
+              </select>
+              <select id="filterStrategy">
+                <option value="">All Strategies</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="clearFilters">Clear</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="historyTable">
+                <thead>
+                  <tr>
+                    <th data-sort="id">ID</th>
+                    <th data-sort="date">Date</th>
+                    <th data-sort="market">Market</th>
+                    <th data-sort="asset">Asset</th>
+                    <th data-sort="direction">Dir</th>
+                    <th data-sort="entry">Entry</th>
+                    <th data-sort="exit">Exit</th>
+                    <th data-sort="size">Size</th>
+                    <th data-sort="gross">Gross P&L</th>
+                    <th data-sort="fees">Fees</th>
+                    <th data-sort="net">Net P&L</th>
+                    <th data-sort="rr">R:R</th>
+                    <th data-sort="result">Result</th>
+                    <th data-sort="strategy">Strategy</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="historyPagination"></div>
+          </div>
+        </section>
+
+        <!-- Analytics -->
+        <section class="page" id="page-analytics">
+          <div class="stats-grid" id="analyticsStats"></div>
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="card-header"><h3>Performance by Day of Week</h3></div>
+              <div class="chart-container"><canvas id="dowChart"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h3>Performance by Month</h3></div>
+              <div class="chart-container"><canvas id="monthChart"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h3>By Direction</h3></div>
+              <div class="chart-container chart-sm"><canvas id="directionChart"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h3>By Emotional State</h3></div>
+              <div class="chart-container chart-sm"><canvas id="emotionChart"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Trading Behavior Insights</h3></div>
+            <div class="insights-grid" id="behaviorInsights"></div>
+          </div>
+        </section>
+
+        <!-- Calendar -->
+        <section class="page" id="page-calendar">
+          <div class="card">
+            <div class="card-header calendar-header">
+              <button class="btn btn-icon" id="prevMonth"><i data-lucide="chevron-left"></i></button>
+              <h3 id="calendarMonthLabel"></h3>
+              <button class="btn btn-icon" id="nextMonth"><i data-lucide="chevron-right"></i></button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="calendar-summary" id="calendarSummary"></div>
+          </div>
+          <div class="card" id="dayTradesCard" style="display:none;">
+            <div class="card-header">
+              <h3 id="dayTradesTitle">Trades on</h3>
+            </div>
+            <div id="dayTradesList"></div>
+          </div>
+        </section>
+
+        <!-- Accounts -->
+        <section class="page" id="page-accounts">
+          <div class="card">
+            <div class="card-header">
+              <h3>Trading Accounts</h3>
+              <button class="btn btn-primary btn-sm" id="addAccountBtn">
+                <i data-lucide="plus"></i> Add Account
+              </button>
+            </div>
+            <div class="accounts-grid" id="accountsGrid"></div>
+          </div>
+          <div class="card" id="accountFormCard" style="display:none;">
+            <div class="card-header">
+              <h3 id="accountFormTitle">New Account</h3>
+            </div>
+            <form id="accountForm" class="trade-form">
+              <input type="hidden" id="accountId">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="accountName">Account Name *</label>
+                  <input type="text" id="accountName" required>
+                </div>
+                <div class="form-group">
+                  <label for="broker">Broker / Exchange</label>
+                  <input type="text" id="broker">
+                </div>
+                <div class="form-group">
+                  <label for="accountMarket">Market Type</label>
+                  <select id="accountMarket">
+                    <option value="Mixed">Mixed</option>
+                    <option value="Stocks">Stocks</option>
+                    <option value="Crypto">Crypto</option>
+                    <option value="Forex">Forex</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="startingBalance">Starting Balance *</label>
+                  <input type="number" id="startingBalance" step="any" min="0" required>
+                </div>
+                <div class="form-group">
+                  <label for="accountCurrency">Currency</label>
+                  <select id="accountCurrency">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="JPY">JPY</option>
+                    <option value="INR">INR</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="accountCreated">Created Date</label>
+                  <input type="date" id="accountCreated">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancelAccountForm">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Account</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Risk Management -->
+        <section class="page" id="page-risk">
+          <div class="stats-grid" id="riskStats"></div>
+          <div class="charts-grid two-col">
+            <div class="card">
+              <div class="card-header"><h3>Position Size Calculator</h3></div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="calcBalance">Account Balance</label>
+                  <input type="number" id="calcBalance" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="calcRiskPct">Risk %</label>
+                  <input type="number" id="calcRiskPct" step="0.1" min="0" max="100" value="1">
+                </div>
+                <div class="form-group">
+                  <label for="calcEntry">Entry Price</label>
+                  <input type="number" id="calcEntry" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="calcStop">Stop Loss Price</label>
+                  <input type="number" id="calcStop" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label>Position Size</label>
+                  <div class="calc-result" id="posSizeResult">—</div>
+                </div>
+                <div class="form-group">
+                  <label>Risk Amount</label>
+                  <div class="calc-result" id="riskAmtResult">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>R:R Calculator</h3></div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="rrEntry">Entry</label>
+                  <input type="number" id="rrEntry" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="rrStop">Stop Loss</label>
+                  <input type="number" id="rrStop" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label for="rrTarget">Take Profit</label>
+                  <input type="number" id="rrTarget" step="any" min="0">
+                </div>
+                <div class="form-group">
+                  <label>Risk : Reward</label>
+                  <div class="calc-result" id="rrResult">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Risk Settings</h3></div>
+            <form id="riskSettingsForm" class="trade-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="riskPerTrade">Risk per Trade (%)</label>
+                  <input type="number" id="riskPerTrade" step="0.1" min="0" max="100" value="1">
+                </div>
+                <div class="form-group">
+                  <label for="dailyLossLimit">Daily Loss Limit</label>
+                  <input type="number" id="dailyLossLimit" step="any" min="0" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="maxDrawdownLimit">Max Drawdown Limit (%)</label>
+                  <input type="number" id="maxDrawdownLimit" step="0.1" min="0" max="100" value="10">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Risk Settings</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Goals -->
+        <section class="page" id="page-goals">
+          <div class="card">
+            <div class="card-header">
+              <h3>Trading Goals</h3>
+              <button class="btn btn-primary btn-sm" id="addGoalBtn">
+                <i data-lucide="plus"></i> Add Goal
+              </button>
+            </div>
+            <div class="goals-list" id="goalsList"></div>
+          </div>
+          <div class="card" id="goalFormCard" style="display:none;">
+            <div class="card-header"><h3 id="goalFormTitle">New Goal</h3></div>
+            <form id="goalForm" class="trade-form">
+              <input type="hidden" id="goalId">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="goalType">Goal Type *</label>
+                  <select id="goalType" required>
+                    <option value="monthly_profit">Monthly Profit Target</option>
+                    <option value="weekly_trades">Weekly Trading Target</option>
+                    <option value="max_trades_day">Max Trades per Day</option>
+                    <option value="win_rate">Target Win Rate (%)</option>
+                    <option value="max_daily_loss">Max Daily Loss</option>
+                    <option value="trading_days">Target Trading Days</option>
+                    <option value="discipline">Discipline Score</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="goalName">Name *</label>
+                  <input type="text" id="goalName" required>
+                </div>
+                <div class="form-group">
+                  <label for="goalTarget">Target Value *</label>
+                  <input type="number" id="goalTarget" step="any" required>
+                </div>
+                <div class="form-group">
+                  <label for="goalPeriod">Period</label>
+                  <select id="goalPeriod">
+                    <option value="month">This Month</option>
+                    <option value="week">This Week</option>
+                    <option value="all">All Time</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancelGoalForm">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Goal</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Trading Review -->
+        <section class="page" id="page-review">
+          <div class="card">
+            <div class="card-header">
+              <h3>Trading Review & Discipline</h3>
+              <div class="header-actions">
+                <select id="reviewType">
+                  <option value="daily">Daily Review</option>
+                  <option value="weekly">Weekly Review</option>
+                  <option value="monthly">Monthly Review</option>
+                </select>
+                <input type="date" id="reviewDate">
+              </div>
+            </div>
+            <form id="reviewForm" class="trade-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Did I follow my trading plan?</label>
+                  <select id="revFollowPlan">
+                    <option value="">—</option>
+                    <option value="yes">Yes</option>
+                    <option value="partial">Partially</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Did I manage risk properly?</label>
+                  <select id="revRisk">
+                    <option value="">—</option>
+                    <option value="yes">Yes</option>
+                    <option value="partial">Partially</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Did I enter according to setup?</label>
+                  <select id="revSetup">
+                    <option value="">—</option>
+                    <option value="yes">Yes</option>
+                    <option value="partial">Partially</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Emotional decisions?</label>
+                  <select id="revEmotional">
+                    <option value="">—</option>
+                    <option value="no">No</option>
+                    <option value="some">Some</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="disciplineScore">Discipline Score (1–10)</label>
+                  <input type="number" id="disciplineScore" min="1" max="10" step="1">
+                </div>
+                <div class="form-group full">
+                  <label for="revLearned">What did I learn?</label>
+                  <textarea id="revLearned" rows="3"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label for="revImprove">What should I improve?</label>
+                  <textarea id="revImprove" rows="3"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label for="revMistakes">Mistakes Log</label>
+                  <textarea id="revMistakes" rows="2"></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Review</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Past Reviews</h3></div>
+            <div id="reviewsList" class="reviews-list"></div>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section class="page" id="page-settings">
+          <div class="card">
+            <div class="card-header"><h3>Application Settings</h3></div>
+            <form id="settingsForm" class="trade-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="themeMode">Theme</label>
+                  <select id="themeMode">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="currency">Default Currency</label>
+                  <select id="currency">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="JPY">JPY</option>
+                    <option value="INR">INR</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="dateFormat">Date Format</label>
+                  <select id="dateFormat">
+                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="defaultMarket">Default Market</label>
+                  <select id="defaultMarket">
+                    <option value="Stocks">Stocks</option>
+                    <option value="Crypto">Crypto</option>
+                    <option value="Forex">Forex</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Data Management</h3></div>
+            <div class="settings-actions">
+              <button class="btn btn-secondary" id="exportJson">
+                <i data-lucide="download"></i> Backup (JSON)
+              </button>
+              <label class="btn btn-secondary">
+                <i data-lucide="upload"></i> Restore (JSON)
+                <input type="file" id="importJson" accept=".json" hidden>
+              </label>
+              <button class="btn btn-danger" id="resetData">
+                <i data-lucide="trash-2"></i> Reset All Data
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Trade Detail -->
+  <div class="modal" id="tradeModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Trade Details</h3>
+        <button class="btn btn-icon modal-close" data-close="tradeModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="tradeModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="tradeModal">Close</button>
+        <button class="btn btn-primary" id="editFromModal">Edit</button>
+        <button class="btn btn-danger" id="deleteFromModal">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal" id="confirmModal">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm</h3>
+        <button class="btn btn-icon modal-close" data-close="confirmModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="confirmModal">Cancel</button>
+        <button class="btn btn-danger" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
